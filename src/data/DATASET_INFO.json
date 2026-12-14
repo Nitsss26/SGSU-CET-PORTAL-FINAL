@@ -1,0 +1,19 @@
+{
+  "name": "JEE Main PCM question set (Physics, Chemistry, Mathematics)",
+  "exam": "JEE Main",
+  "provider": "Provided to SGSU as JEE_PCM_Complete.zip",
+  "license": "Not stated in the provided files — confirm usage rights before public use",
+  "attribution": "Original source paper is preserved per question in the originalSource field",
+  "subjects": [
+    "physics",
+    "chemistry",
+    "mathematics"
+  ],
+  "coding": {
+    "name": "SGSU Coding & DSA bank",
+    "questions": 1000,
+    "license": "Original work of SGSU, generated in-house",
+    "verification": "Every answer key was verified by compiling and running the program (Python 3, GCC C11, G++ C++17, OpenJDK). See docs/CODING_BANK_REPORT.json.",
+    "generator": "scripts/coding/build.py"
+  }
+}

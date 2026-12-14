@@ -1,0 +1,296 @@
+{
+  "generated_at": "2026-11-17T13:33:41Z",
+  "toolchain": {
+    "python": "3.13.18",
+    "c": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cpp": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "java": "javac 21.0.12.1"
+  },
+  "candidates_generated": 1739,
+  "duplicates_rejected": 122,
+  "failed_verification": 114,
+  "verified_and_written": 1000,
+  "by_topic": {
+    "Programming Fundamentals": 80,
+    "Arrays": 100,
+    "Strings": 90,
+    "Linked Lists": 70,
+    "Stacks & Queues": 70,
+    "Sorting & Searching": 100,
+    "Trees & Binary Search Trees": 90,
+    "Graphs": 90,
+    "Recursion & Backtracking": 70,
+    "Dynamic Programming & Greedy": 80,
+    "Hashing & Heaps": 80,
+    "Complexity Analysis & Debugging": 80
+  },
+  "by_difficulty": {
+    "Easy": 300,
+    "Medium": 400,
+    "Hard": 300
+  },
+  "by_language": {
+    "python": 611,
+    "java": 186,
+    "c": 117,
+    "cpp": 86
+  },
+  "cells": {
+    "Programming Fundamentals / Easy": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 39,
+      "selected": 24,
+      "families": 4
+    },
+    "Programming Fundamentals / Medium": {
+      "target": 32,
+      "candidates": 52,
+      "verified": 52,
+      "selected": 32,
+      "families": 4
+    },
+    "Programming Fundamentals / Hard": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 37,
+      "selected": 24,
+      "families": 4
+    },
+    "Arrays / Easy": {
+      "target": 30,
+      "candidates": 48,
+      "verified": 47,
+      "selected": 30,
+      "families": 3
+    },
+    "Arrays / Medium": {
+      "target": 40,
+      "candidates": 64,
+      "verified": 55,
+      "selected": 40,
+      "families": 4
+    },
+    "Arrays / Hard": {
+      "target": 30,
+      "candidates": 48,
+      "verified": 41,
+      "selected": 30,
+      "families": 4
+    },
+    "Strings / Easy": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 33,
+      "selected": 27,
+      "families": 4
+    },
+    "Strings / Medium": {
+      "target": 36,
+      "candidates": 58,
+      "verified": 49,
+      "selected": 36,
+      "families": 5
+    },
+    "Strings / Hard": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 44,
+      "selected": 27,
+      "families": 4
+    },
+    "Linked Lists / Easy": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 34,
+      "selected": 21,
+      "families": 3
+    },
+    "Linked Lists / Medium": {
+      "target": 28,
+      "candidates": 45,
+      "verified": 45,
+      "selected": 28,
+      "families": 3
+    },
+    "Linked Lists / Hard": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 32,
+      "selected": 21,
+      "families": 3
+    },
+    "Stacks & Queues / Easy": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 24,
+      "selected": 21,
+      "families": 3
+    },
+    "Stacks & Queues / Medium": {
+      "target": 28,
+      "candidates": 45,
+      "verified": 40,
+      "selected": 28,
+      "families": 3
+    },
+    "Stacks & Queues / Hard": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 30,
+      "selected": 21,
+      "families": 3
+    },
+    "Sorting & Searching / Easy": {
+      "target": 30,
+      "candidates": 48,
+      "verified": 42,
+      "selected": 30,
+      "families": 3
+    },
+    "Sorting & Searching / Medium": {
+      "target": 40,
+      "candidates": 64,
+      "verified": 62,
+      "selected": 40,
+      "families": 4
+    },
+    "Sorting & Searching / Hard": {
+      "target": 30,
+      "candidates": 48,
+      "verified": 45,
+      "selected": 30,
+      "families": 4
+    },
+    "Trees & Binary Search Trees / Easy": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 39,
+      "selected": 27,
+      "families": 3
+    },
+    "Trees & Binary Search Trees / Medium": {
+      "target": 36,
+      "candidates": 58,
+      "verified": 43,
+      "selected": 36,
+      "families": 4
+    },
+    "Trees & Binary Search Trees / Hard": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 44,
+      "selected": 27,
+      "families": 3
+    },
+    "Graphs / Easy": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 42,
+      "selected": 27,
+      "families": 3
+    },
+    "Graphs / Medium": {
+      "target": 36,
+      "candidates": 58,
+      "verified": 51,
+      "selected": 36,
+      "families": 4
+    },
+    "Graphs / Hard": {
+      "target": 27,
+      "candidates": 44,
+      "verified": 44,
+      "selected": 27,
+      "families": 4
+    },
+    "Recursion & Backtracking / Easy": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 34,
+      "selected": 21,
+      "families": 3
+    },
+    "Recursion & Backtracking / Medium": {
+      "target": 28,
+      "candidates": 45,
+      "verified": 40,
+      "selected": 28,
+      "families": 4
+    },
+    "Recursion & Backtracking / Hard": {
+      "target": 21,
+      "candidates": 34,
+      "verified": 31,
+      "selected": 21,
+      "families": 3
+    },
+    "Dynamic Programming & Greedy / Easy": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 39,
+      "selected": 24,
+      "families": 3
+    },
+    "Dynamic Programming & Greedy / Medium": {
+      "target": 32,
+      "candidates": 52,
+      "verified": 52,
+      "selected": 32,
+      "families": 4
+    },
+    "Dynamic Programming & Greedy / Hard": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 37,
+      "selected": 24,
+      "families": 4
+    },
+    "Hashing & Heaps / Easy": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 39,
+      "selected": 24,
+      "families": 4
+    },
+    "Hashing & Heaps / Medium": {
+      "target": 32,
+      "candidates": 52,
+      "verified": 51,
+      "selected": 32,
+      "families": 4
+    },
+    "Hashing & Heaps / Hard": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 38,
+      "selected": 24,
+      "families": 4
+    },
+    "Complexity Analysis & Debugging / Easy": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 37,
+      "selected": 24,
+      "families": 4
+    },
+    "Complexity Analysis & Debugging / Medium": {
+      "target": 32,
+      "candidates": 52,
+      "verified": 52,
+      "selected": 32,
+      "families": 3
+    },
+    "Complexity Analysis & Debugging / Hard": {
+      "target": 24,
+      "candidates": 39,
+      "verified": 39,
+      "selected": 24,
+      "families": 3
+    }
+  },
+  "rejection_reasons": {
+    "fewer than four options": 112,
+    "options not distinct": 2
+  }
+}

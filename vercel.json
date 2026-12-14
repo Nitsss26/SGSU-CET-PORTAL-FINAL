@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/finalize-attempts", "schedule": "0 0 * * *" },
+    { "path": "/api/cron/cet-reminders", "schedule": "30 2 * * *" }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+ "source": "JEE_100_Questions_PCM.docx",
+ "method": "Answers worked out by Claude (AI) while preparing the portal, with numerical checks for Q68, Q71, Q72 and Q91. Questions that had no single correct option were corrected: one wrong option was replaced by the correct value.",
+ "answers": {
+  "1": {
+   "answer": "A",
+   "explanation": "For a grounded sphere the image charge is −qR/d, which equals the total induced charge."
+  },
+  "2": {
+   "answer": "A",
+   "explanation": "Energy: Mg(L/2) = ½(ML²/3)ω², so ω = √(3g/L)."
+  },
+  "3": {
+   "answer": "A",
+   "explanation": "Phase difference = (2π/λ)(λ/4) = π/2; I = I₀cos²(π/4) = I₀/2."
+  },
+  "4": {
+   "answer": "B",
+   "explanation": "v_e = √(2GM/R), so v_e ∝ M^(1/2)."
+  },
+  "5": {
+   "answer": "A",
+   "explanation": "h = E/ν has units J·s, the same as angular momentum (kg m² s⁻¹)."
+  },
+  "6": {
+   "answer": "B",
+   "explanation": "Change in velocity over half a turn is 2v; time is πR/v; average acceleration = 2v²/(πR)."
+  },
+  "7": {
+   "answer": "A",
+   "explanation": "For a solid sphere about a diameter, I = (2/5)MR²."
+  },
+  "8": {
+   "answer": "B",
+   "explanation": "v_rms = √(3RT/M) ∝ √T."
+  },
+  "9": {
+   "answer": "B",
+   "explanation": "η = 1 − T_cold/T_hot = 1 − 300/600 = 50%."
+  },
+  "10": {
+   "answer": "B",
+   "explanation": "V = kq/r, so V ∝ 1/r."
+  },
+  "11": {
+   "answer": "A",
+   "explanation": "B at the centre of a circular loop = μ₀I/(2R)."
+  },
+  "12": {
+   "answer": "B",
+   "explanation": "L = μ₀n²Aℓ depends only on the solenoid's geometry (and core), not on current or voltage."
+  },
+  "13": {
+   "answer": "A",
+   "explanation": "p = h/λ = hν/c."
+  },
+  "14": {
+   "answer": "A",
+   "explanation": "λ = h/√(2meV), so λ ∝ 1/√V."
+  },
+  "15": {
+   "answer": "A",
+   "explanation": "Binding energy per nucleon peaks near iron-56 (about 8.8 MeV)."
+  },
+  "16": {
+   "answer": "C",
+   "explanation": "In an intrinsic semiconductor each excited electron leaves one hole, so n_e = n_h."
+  },
+  "17": {
+   "answer": "A",
+   "explanation": "NOT(A AND B) is the NAND gate."
+  },
+  "18": {
+   "answer": "B",
+   "explanation": "Terminal velocity v = 2r²(ρ−σ)g/(9η) ∝ r²."
+  },
+  "19": {
+   "answer": "C",
+   "explanation": "A soap bubble has two surfaces, so excess pressure = 4T/R."
+  },
+  "20": {
+   "answer": "A",
+   "explanation": "Isothermal work W = nRT ln(V₂/V₁)."
+  },
+  "21": {
+   "answer": "B",
+   "explanation": "The SI unit of magnetic flux is the weber (Wb)."
+  },
+  "22": {
+   "answer": "C",
+   "explanation": "Maxwell introduced displacement current to make Ampère's law consistent."
+  },
+  "23": {
+   "answer": "A",
+   "explanation": "sin C = n₂/n₁; glass (1.5) to water (1.33) gives the ratio closest to 1, so the largest critical angle."
+  },
+  "24": {
+   "answer": "B",
+   "explanation": "Resolving power of a microscope = 2n sin θ / λ: it depends on refractive index and wavelength."
+  },
+  "25": {
+   "answer": "A",
+   "explanation": "Emission starts only above the threshold frequency of the metal."
+  },
+  "26": {
+   "answer": "A",
+   "explanation": "The Bohr radius a₀ ≈ 0.529 Å."
+  },
+  "27": {
+   "answer": "B",
+   "explanation": "Radioactive decay follows first-order kinetics (rate ∝ number of nuclei)."
+  },
+  "28": {
+   "answer": "B",
+   "explanation": "The slope of a displacement–time graph is velocity."
+  },
+  "29": {
+   "answer": "C",
+   "explanation": "The work–energy theorem holds in all frames if the work of pseudo forces is included in non-inertial frames."
+  },
+  "30": {
+   "answer": "A",
+   "explanation": "For a semicircular ring (wire) the centre of mass is 2R/π from the centre."
+  },
+  "31": {
+   "answer": "A",
+   "explanation": "Young's modulus = stress/strain, with the dimensions of pressure [ML⁻¹T⁻²]."
+  },
+  "32": {
+   "answer": "B",
+   "explanation": "Diatomic gas: Cv = 5R/2, Cp = 7R/2, γ = 7/5 = 1.40."
+  },
+  "33": {
+   "answer": "C",
+   "explanation": "Lenz's law follows from conservation of energy."
+  },
+  "34": {
+   "answer": "A",
+   "explanation": "Oxymercuration–demercuration adds water by Markovnikov's rule without rearrangement, giving 1-methylcyclohexanol."
+  },
+  "35": {
+   "answer": "A",
+   "explanation": "E°cell = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = 0.34 − (−0.76) = +1.10 V."
+  },
+  "36": {
+   "answer": "C",
+   "explanation": "p-Nitrophenol (pKa ≈ 7.15) is slightly more acidic than o-nitrophenol (≈ 7.23), where intramolecular H-bonding holds the proton; both are far more acidic than phenol."
+  },
+  "38": {
+   "answer": "B",
+   "explanation": "CN⁻ is a strong-field ligand; Co³⁺ (d⁶) pairs up all electrons: d²sp³, diamagnetic (0 BM)."
+  },
+  "39": {
+   "answer": "A",
+   "explanation": "The unbranched isomer n-pentane has the largest surface contact and the highest boiling point."
+  },
+  "40": {
+   "answer": "B",
+   "explanation": "For zero order, rate = k, so k has units mol L⁻¹ s⁻¹."
+  },
+  "41": {
+   "answer": "B",
+   "explanation": "Colligative properties depend only on the number of solute particles."
+  },
+  "42": {
+   "answer": "B",
+   "explanation": "2(+1) + 2x + 7(−2) = 0 gives x = +6."
+  },
+  "43": {
+   "answer": "B",
+   "explanation": "Chlorine has the most negative electron gain enthalpy (fluorine is smaller and has strong electron–electron repulsion)."
+  },
+  "44": {
+   "answer": "A",
+   "explanation": "ClF₃ has 3 bond pairs and 2 lone pairs (sp³d), giving a T shape."
+  },
+  "45": {
+   "answer": "A",
+   "explanation": "Numbering from COOH: C1 = COOH, OH on C3 → 3-hydroxybutanoic acid."
+  },
+  "46": {
+   "answer": "B",
+   "explanation": "Cannizzaro needs an aldehyde without α-hydrogen; CH₃CHO has α-hydrogens (it gives aldol instead)."
+  },
+  "47": {
+   "answer": "A",
+   "explanation": "Lucas reagent is anhydrous ZnCl₂ in concentrated HCl."
+  },
+  "48": {
+   "answer": "A",
+   "explanation": "Bauxite is digested with hot concentrated NaOH, forming sodium aluminate."
+  },
+  "49": {
+   "answer": "A",
+   "explanation": "White phosphorus consists of discrete tetrahedral P₄ molecules."
+  },
+  "50": {
+   "answer": "A",
+   "explanation": "Colour arises from d–d transitions in partly filled d orbitals."
+  },
+  "51": {
+   "answer": "B",
+   "explanation": "Vitamin C (and the B group) are water-soluble; A, D, E, K are fat-soluble."
+  },
+  "52": {
+   "answer": "A",
+   "explanation": "Natural rubber is cis-1,4-polyisoprene; its monomer is isoprene."
+  },
+  "53": {
+   "answer": "A",
+   "explanation": "Bithionol is added to soaps as an antiseptic."
+  },
+  "54": {
+   "answer": "B",
+   "explanation": "Kb (ebullioscopic constant) is a property of the solvent."
+  },
+  "55": {
+   "answer": "A",
+   "explanation": "m = ZIt: mass deposited is proportional to charge = current × time."
+  },
+  "56": {
+   "answer": "B",
+   "explanation": "[H⁺] = 10⁻⁸ + 10⁻⁷ (from water) ≈ 1.05 × 10⁻⁷ M, so pH ≈ 6.98."
+  },
+  "57": {
+   "answer": "C",
+   "explanation": "Zinc with dilute nitric acid gives nitrous oxide (N₂O)."
+  },
+  "58": {
+   "answer": "C",
+   "explanation": "EDTA⁴⁻ is hexadentate, so the coordination number is 6."
+  },
+  "59": {
+   "answer": "C",
+   "explanation": "NO₂⁻ can bind through N (nitro) or O (nitrito): it is ambidentate."
+  },
+  "60": {
+   "answer": "A",
+   "explanation": "2RX + 2Na → R–R + 2NaX in dry ether is the Wurtz reaction."
+  },
+  "61": {
+   "answer": "A",
+   "explanation": "Sulphonation of benzene (electrophile SO₃) is electrophilic substitution."
+  },
+  "62": {
+   "answer": "A",
+   "explanation": "Gabriel phthalimide synthesis gives primary aliphatic amines."
+  },
+  "63": {
+   "answer": "A",
+   "explanation": "Hinsberg's reagent is benzenesulphonyl chloride (C₆H₅SO₂Cl)."
+  },
+  "64": {
+   "answer": "A",
+   "explanation": "Only primary amines give isocyanides in the carbylamine test."
+  },
+  "65": {
+   "answer": "A",
+   "explanation": "Excess phenylhydrazine converts glucose into glucosazone."
+  },
+  "66": {
+   "answer": "A",
+   "explanation": "Uracil is in RNA; thymine replaces it in DNA."
+  },
+  "67": {
+   "answer": "B",
+   "explanation": "BCC: 8 × 1/8 (corners) + 1 (body centre) = 2 atoms."
+  },
+  "68": {
+   "answer": "C",
+   "explanation": "Using x → π/2 − x, I = (π/4)∫ sin x cos x/(sin⁴x + cos⁴x) dx = (π/4)(π/4) = π²/16 (checked numerically)."
+  },
+  "69": {
+   "answer": "B",
+   "explanation": "The sum of distances to (4,0) and (−4,0) is constant 10 > 8, which is an ellipse."
+  },
+  "72": {
+   "answer": "D",
+   "explanation": "With p₁ = (1,2,1), d₁ = (1,−1,1), p₂ = (2,−1,1), d₂ = (1,1,2): (p₂ − p₁)·(d₁ × d₂) = 0, so the lines intersect and the shortest distance is zero (checked numerically)."
+  },
+  "73": {
+   "answer": "A",
+   "explanation": "−1 ≤ log₂(x/2) ≤ 1 gives 1/2 ≤ x/2 ≤ 2, so 1 ≤ x ≤ 4."
+  },
+  "74": {
+   "answer": "A",
+   "explanation": "tan x − sin x = tan x(1 − cos x) ≈ x · x²/2, so the limit is 1/2."
+  },
+  "75": {
+   "answer": "B",
+   "explanation": "d/dx x^x = x^x(1 + ln x); at x = 1 this is 1."
+  },
+  "76": {
+   "answer": "B",
+   "explanation": "Coplanar vectors have zero scalar triple product."
+  },
+  "77": {
+   "answer": "A",
+   "explanation": "cos θ = 3/(2·3) = 1/2, so θ = π/3."
+  },
+  "78": {
+   "answer": "A",
+   "explanation": "Sum 8: (2,6),(3,5),(4,4),(5,3),(6,2) — 5 of 36."
+  },
+  "79": {
+   "answer": "A",
+   "explanation": "P(A∪B) = 0.3 + 0.4 − 0.3·0.4 = 0.58."
+  },
+  "80": {
+   "answer": "A",
+   "explanation": "Tangent to x² + y² = a² at (x₁, y₁): xx₁ + yy₁ = a², i.e. 3x + 4y = 25."
+  },
+  "81": {
+   "answer": "A",
+   "explanation": "x²/16 + y²/9 = 1; e = √(1 − 9/16) = √7/4."
+  },
+  "82": {
+   "answer": "C",
+   "explanation": "y² = 4ax with a = 3; latus rectum = 4a = 12."
+  },
+  "83": {
+   "answer": "A",
+   "explanation": "The asymptotes of x²/a² − y²/b² = 1 are y = ±(b/a)x."
+  },
+  "84": {
+   "answer": "A",
+   "explanation": "dy/y = dx/x gives ln y = ln x + c, so y = cx."
+  },
+  "85": {
+   "answer": "A",
+   "explanation": "The integrating factor is e^(∫P dx)."
+  },
+  "86": {
+   "answer": "A",
+   "explanation": "Row 2 = 2 × Row 1, so the determinant is 0."
+  },
+  "87": {
+   "answer": "A",
+   "explanation": "det A = 4 − 6 = −2, so det A⁻¹ = 1/det A = −1/2."
+  },
+  "88": {
+   "answer": "B",
+   "explanation": "S = a/(1 − r) = 1/(1 − 1/2) = 2."
+  },
+  "89": {
+   "answer": "A",
+   "explanation": "Equal roots when the discriminant is zero: b² = 4ac."
+  },
+  "90": {
+   "answer": "A",
+   "explanation": "A set of n elements has 2ⁿ subsets: 2⁵ = 32."
+  },
+  "91": {
+   "answer": "A",
+   "explanation": "tan⁻¹2 + tan⁻¹3 = 3π/4 (as 2·3 > 1); adding tan⁻¹1 = π/4 gives π."
+  },
+  "92": {
+   "answer": "A",
+   "explanation": "The principal range of sin⁻¹ is [−π/2, π/2]; sin⁻¹(−1/2) = −π/6."
+  },
+  "93": {
+   "answer": "A",
+   "explanation": "Squaring: 1 + sin 2θ = 1, so sin 2θ = 0."
+  },
+  "94": {
+   "answer": "B",
+   "explanation": "sin x + cos x = √2 sin(x + π/4), with maximum √2."
+  },
+  "95": {
+   "answer": "B",
+   "explanation": "dy/dx = 3x² = 3 at x = 1; the normal's slope is −1/3."
+  },
+  "96": {
+   "answer": "A",
+   "explanation": "Area = ∫₋₂² (4 − x²) dx = 16 − 16/3 = 32/3."
+  },
+  "97": {
+   "answer": "B",
+   "explanation": "Highest derivative is second order; squaring both sides gives (y'')² = (1 + y'²)³, so degree 2."
+  },
+  "98": {
+   "answer": "A",
+   "explanation": "A ∩ B = φ means A and B cannot occur together: mutually exclusive."
+  },
+  "100": {
+   "answer": "A",
+   "explanation": "Putting x = 1 in (1 + x)ⁿ gives the sum of binomial coefficients = 2ⁿ."
+  }
+ },
+ "unresolved": {},
+ "fixes": {
+  "37": {
+   "options": {
+    "B": "(Kp/(4α³))^(1/2)"
+   },
+   "answer": "B",
+   "explanation": "Moles: A = 1 − α, B = 2α, C = α, total ≈ 1 for small α, so Kp ≈ (2αP)²(αP)/P = 4α³P², giving P = (Kp/(4α³))^(1/2). (Option B corrected: none of the original options was right.)"
+  },
+  "70": {
+   "options": {
+    "D": "^20 C_3"
+   },
+   "answer": "D",
+   "explanation": "Put x' = x + 1, z' = z − 1, w' = w − 3 (w > 2 means w ≥ 3): x' + y + z' + w' = 17 has ²⁰C₃ non-negative solutions. (Option D corrected from ²¹C₃.)"
+  },
+  "71": {
+   "options": {
+    "A": "α = 211, β = -390"
+   },
+   "answer": "A",
+   "explanation": "Aⁿ⁺¹ = (5aₙ + bₙ)A − 6aₙI from A² = 5A − 6I: A² = 5A − 6I, A³ = 19A − 30I, A⁴ = 65A − 114I, A⁵ = 211A − 390I. (Option A corrected from β = −310.)"
+  },
+  "99": {
+   "options": {
+    "C": "√3"
+   },
+   "answer": "A",
+   "explanation": "Projection = (a·b)/|b| = (1 + 1)/√2 = 2/√2 (= √2). (Option C changed from √2, which was the same value as option A, so that only one option is correct.)"
+  }
+ }
+}
