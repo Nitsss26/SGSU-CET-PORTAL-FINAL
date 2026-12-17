@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SupportChat } from "@/components/support/support-chat";
 import type { Metadata, Viewport } from "next";
 import { withInstitution } from "@/lib/branding";
@@ -6,7 +7,8 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 import { getBranding } from "@/services/system-settings.service";
-import { GoogleTagManager } from "@next/third-parties/google"
+import { GoogleTagManager } from "@next/third-parties/google";
+import { MetaPixel, RouteTracker } from "@/components/analytics/route-tracker";
 
 /**
  * Poppins, self-hosted through next/font (preloaded, font-display: swap, size-adjusted fallback).
@@ -45,10 +47,24 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const branding = await getBranding();
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-TWMW8L62";
+  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   return (
     <html lang="en-IN" className={poppins.variable} suppressHydrationWarning>
-      <GoogleTagManager gtmId="GTM-TWMW8L62" />
+      <GoogleTagManager gtmId={gtmId} />
       <body>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <MetaPixel pixelId={metaPixelId} />
+        <Suspense fallback={null}>
+          <RouteTracker />
+        </Suspense>
         <Providers branding={branding}>
           {children}
           <SupportChat />

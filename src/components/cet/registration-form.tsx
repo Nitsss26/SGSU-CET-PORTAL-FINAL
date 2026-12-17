@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Home, LogIn, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Send } from "lucide-react";
 import { api, type ApiError } from "@/lib/client-api";
+import { trackEvent } from "@/lib/analytics";
 import { useApi } from "@/hooks/use-api";
 import { CATEGORY_LABEL, QUALIFICATIONS, ageInYears, latestEligibleDob, MIN_REGISTRATION_AGE } from "@/lib/cet";
 import { BOARDS, CITIES_BY_STATE, OTHER, STATES } from "@/lib/india";
@@ -29,14 +31,14 @@ const EMPTY = {
  * are emailed immediately; the slot is booked and paid after logging in.
  */
 export function CetRegistrationForm() {
+  const router = useRouter();
   const [v, setV] = useState(EMPTY);
-  const [step, setStep] = useState<"form" | "review" | "done">("form");
+  const [step, setStep] = useState<"form" | "review">("form");
   const [cityOther, setCityOther] = useState(false);
   const [boardOther, setBoardOther] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ applicationNumber: string; email: string; emailStatus: string } | null>(null);
   const courses = useApi<{ courses: Course[] }>("/api/public/cet/courses");
   const course = courses.data?.courses.find((c) => c.id === v.courseId) ?? null;
   const courseList = (courses.data?.courses ?? []).filter((c) => !v.qualification || c.eligibleQualifications.includes(v.qualification));
@@ -50,14 +52,22 @@ export function CetRegistrationForm() {
     setErr(null);
     setFieldErr({});
     setBusy(true);
+    trackEvent("cet_registration_submit", { course: course?.name, category: course?.category });
     try {
       const r = await api<{ applicationNumber: string; email: string; emailStatus: string }>("/api/public/cet/register", { method: "POST", json: v });
-      setDone(r);
-      setStep("done");
-      window.scrollTo({ top: 0 });
+      try {
+        window.sessionStorage.setItem(
+          "sgsu_cet_reg_success",
+          JSON.stringify({ ...r, course: course?.name, category: course?.category }),
+        );
+      } catch {
+        // Ignore storage restrictions; query param carries application number.
+      }
+      router.push(`/cet/register/success?app=${encodeURIComponent(r.applicationNumber)}`);
     } catch (e) {
       const a = e as ApiError;
       setErr(a.message);
+      trackEvent("cet_registration_error", { message: a.message });
       const fields = (a.details as { fields?: Record<string, string> } | undefined)?.fields;
       if (fields) setFieldErr(fields);
       setStep("form");
@@ -69,37 +79,6 @@ export function CetRegistrationForm() {
   const age = v.dateOfBirth ? ageInYears(v.dateOfBirth) : null;
   const ageError = !v.dateOfBirth ? null : age === null || age < 0 ? "Enter a valid date of birth." : age < MIN_REGISTRATION_AGE ? `You must be at least ${MIN_REGISTRATION_AGE} years old to register. Your age is ${age} year${age === 1 ? "" : "s"}.` : null;
   const ready = required.every(Boolean) && (!course?.branches.length || !!v.branch) && !ageError;
-
-  if (step === "done" && done)
-    return (
-      <Card data-testid="registration-success" className="mx-auto max-w-2xl">
-        <CardContent className="space-y-5 pt-6 text-center">
-          <CheckCircle2 className="mx-auto size-14 text-success" aria-hidden />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">REGISTRATION SUCCESSFUL!</h1>
-            <p className="mt-1 text-muted-foreground">Your SGSU CET registration has been completed successfully.</p>
-          </div>
-          <Alert variant={done.emailStatus === "failed" ? "warning" : "success"} title={done.emailStatus === "failed" ? "We could not send the email" : "Your Login Credentials Have Been Sent to Your Registered Email Address."}>
-            {done.emailStatus === "failed" ? "Your registration is saved. Contact the CET Entrance Cell to receive your login credentials." : "Please check your inbox (and Spam / Promotions) and log in to complete your examination booking."}
-          </Alert>
-          <dl className="mx-auto grid max-w-md gap-2 text-left text-sm">
-            {[
-              ["Application Number", done.applicationNumber],
-              ["Registered Email", done.email],
-              ["Registration Status", "Completed"],
-              ["Payment Status", "Pending"],
-              ["Examination Booking", "Pending"],
-            ].map(([k, val]) => (
-              <div key={k} className="flex justify-between gap-3 border-b py-1.5"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-semibold" data-testid={k === "Application Number" ? "application-number" : undefined}>{val}</dd></div>
-            ))}
-          </dl>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button asChild size="lg"><Link href="/login"><LogIn /> Go to Login</Link></Button>
-            <Button asChild size="lg" variant="outline"><Link href="/"><Home /> Back to Home</Link></Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
 
   if (step === "review")
     return (
@@ -254,7 +233,7 @@ export function CetRegistrationForm() {
         </CardContent>
       </Card>
       <div className="flex justify-end">
-        <Button size="lg" disabled={!ready} onClick={() => { setStep("review"); window.scrollTo({ top: 0 }); }} data-testid="review-registration">Review &amp; Continue</Button>
+        <Button size="lg" disabled={!ready} onClick={() => { trackEvent("cet_registration_review", { course: course?.name, category: course?.category }); setStep("review"); window.scrollTo({ top: 0 }); }} data-testid="review-registration">Review &amp; Continue</Button>
       </div>
     </div>
   );

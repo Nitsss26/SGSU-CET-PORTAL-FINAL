@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, CalendarCheck, CheckCircle2, Clock, GraduationCap, LifeBuoy, Lock, Pencil, PlayCircle, Ticket, TicketPercent, UserRound, X } from "lucide-react";
 import { api, type ApiError } from "@/lib/client-api";
+import { markConversionOnce, trackEvent } from "@/lib/analytics";
 import { useApi } from "@/hooks/use-api";
 import { countdownParts } from "@/lib/cet";
 import { formatDateTime } from "@/lib/utils";
@@ -244,6 +246,7 @@ function ExamCard({ a, t }: { a: App; t: number }) {
 /* -------------------------------------------------------------------------- */
 
 export function BookingFlow() {
+  const router = useRouter();
   const { data, error, loading, reload } = useApi<CetData>("/api/student/cet");
   const t = useServerClock(data?.serverNow);
   const [courseOpen, setCourseOpen] = useState(false);
@@ -251,35 +254,21 @@ export function BookingFlow() {
   const [changeSlot, setChangeSlot] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const b = data?.booking;
+  const r = b?.registration;
+
+  useEffect(() => {
+    if (r?.status === "confirmed") {
+      router.replace(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
+    }
+  }, [r?.status, r?.applicationNumber, router]);
+
   if (loading && !data) return <Skeleton className="h-96" />;
   if (error) return <Card><ErrorState message={error.message} onRetry={() => reload()} /></Card>;
-  const b = data?.booking;
-  if (!b) return <Alert variant="info" title="No registration found">Register for SGSU CET first. <Link className="underline" href="/cet/register">Register</Link></Alert>;
-  const r = b.registration;
+  if (!b || !r) return <Alert variant="info" title="No registration found">Register for SGSU CET first. <Link className="underline" href="/cet/register">Register</Link></Alert>;
   const app = data!.applications.find((x) => x.applicationNumber === r.applicationNumber);
 
-  if (confirmed || r.status === "confirmed")
-    return (
-      <Card data-testid="booking-confirmed" className="mx-auto max-w-2xl">
-        <CardContent className="space-y-4 pt-6 text-center">
-          <CheckCircle2 className="mx-auto size-14 text-success" aria-hidden />
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">EXAMINATION BOOKING CONFIRMED!</h2>
-            <p className="text-muted-foreground">Your payment has been completed successfully. Your examination slot has been confirmed.</p>
-          </div>
-          <dl className="mx-auto max-w-md text-left">
-            <Row k="Examination" v={app?.examination ?? b.selected?.examination ?? ""} />
-            <Row k="Examination Date" v={app?.date ?? b.selected?.date ?? ""} />
-            <Row k="Selected Slot" v={app?.slot ?? b.selected?.slot ?? ""} />
-            <Row k="Application Number" v={r.applicationNumber} />
-            <Row k="Payment Status" v={<Badge variant="success">Successful</Badge>} />
-            <Row k="Examination Link" v="Sent to your registered email" />
-          </dl>
-          <Button asChild size="lg"><Link href="/student" data-testid="go-to-exam">Go to My Examination <ArrowRight /></Link></Button>
-        </CardContent>
-      </Card>
-    );
+  if (r.status === "confirmed") return <Skeleton className="h-80" />;
   if (r.status === "paid_slot_pending")
     return <Alert variant="warning" title="Payment received – slot confirmation pending">The CET Entrance Cell will confirm a slot and email you. You do not need to pay again.</Alert>;
 
@@ -292,6 +281,21 @@ export function BookingFlow() {
     setErr(null);
     try {
       await api("/api/student/cet/book", { method: "POST", json: { entranceExamId: pick.examId, slotId: pick.slotId } });
+      const chosenExam = b?.exams.find((e) => e.id === pick.examId);
+      trackEvent(
+        "cet_slot_booked",
+        {
+          application_number: r?.applicationNumber,
+          exam_id: pick.examId,
+          slot_id: pick.slotId,
+          value: chosenExam?.finalAmount ?? 0,
+          currency: "INR",
+        },
+        {
+          name: "InitiateCheckout",
+          params: { value: chosenExam?.finalAmount ?? 0, currency: "INR", content_name: chosenExam?.title || "SGSU-CET" },
+        },
+      );
       setChangeSlot(false);
       await reload(true);
       window.scrollTo({ top: 0 });
@@ -359,7 +363,24 @@ export function BookingFlow() {
               onError={() => void reload(true)}
               endpoints={{ mock: "/api/student/cet/pay", rzpOrder: "/api/student/cet/razorpay-order", rzpVerify: "/api/student/cet/razorpay-verify", cfOrder: "/api/student/cet/cashfree-order", cfVerify: "/api/student/cet/cashfree-verify" }}
               onDone={async (res) => {
-                if (res.status === "confirmed") setConfirmed(true);
+                if (res.status === "confirmed") {
+                  try {
+                    window.sessionStorage.setItem(
+                      "sgsu_cet_booking_success",
+                      JSON.stringify({
+                        applicationNumber: r.applicationNumber,
+                        examination: app?.examination ?? held.examination,
+                        date: app?.date ?? held.date,
+                        slot: app?.slot ?? held.slot,
+                        amount: held.finalAmount,
+                      }),
+                    );
+                  } catch {
+                    // Ignore storage errors.
+                  }
+                  router.push(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
+                  return;
+                }
                 await reload(true);
               }}
             />
@@ -432,6 +453,73 @@ export function BookingFlow() {
       )}
       {courseOpen && <CourseDialog b={b} onClose={() => setCourseOpen(false)} onSaved={async () => { setPick(null); await reload(true); }} />}
     </div>
+  );
+}
+
+/** Dedicated payment & booking confirmation view for /student/booking/success. */
+export function BookingSuccessView({ appParam }: { appParam?: string }) {
+  const { data, error, loading, reload } = useApi<CetData>("/api/student/cet");
+  const [cached, setCached] = useState<{ applicationNumber?: string; examination?: string; date?: string; slot?: string; amount?: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("sgsu_cet_booking_success");
+      if (raw) setCached(JSON.parse(raw) as { applicationNumber?: string; examination?: string; date?: string; slot?: string; amount?: number });
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const b = data?.booking;
+  const r = b?.registration;
+  const appNo = r?.applicationNumber ?? cached?.applicationNumber ?? appParam ?? "";
+  const app = data?.applications.find((x) => x.applicationNumber === appNo) ?? data?.applications[0];
+  const confirmed = r?.status === "confirmed" || !!app;
+
+  useEffect(() => {
+    if (!confirmed || !appNo) return;
+    if (markConversionOnce(`cet_booking_${appNo}`)) {
+      const amount = cached?.amount ?? b?.selected?.finalAmount ?? 0;
+      const examination = app?.examination ?? cached?.examination ?? b?.selected?.examination ?? "SGSU-CET";
+      trackEvent(
+        "cet_payment_success",
+        {
+          transaction_id: appNo,
+          value: amount,
+          currency: "INR",
+          examination,
+          course: r?.course ?? app?.course,
+        },
+        {
+          name: "Purchase",
+          params: { value: amount, currency: "INR", content_name: examination },
+        },
+      );
+    }
+  }, [confirmed, appNo, cached, app, b?.selected, r?.course]);
+
+  if (loading && !data && !cached) return <Skeleton className="h-80" />;
+  if (error && !cached) return <Card><ErrorState message={error.message} onRetry={() => reload()} /></Card>;
+
+  return (
+    <Card data-testid="booking-confirmed" className="mx-auto max-w-2xl">
+      <CardContent className="space-y-4 pt-6 text-center">
+        <CheckCircle2 className="mx-auto size-14 text-success" aria-hidden />
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">EXAMINATION BOOKING CONFIRMED!</h2>
+          <p className="text-muted-foreground">Your payment has been completed successfully. Your examination slot has been confirmed.</p>
+        </div>
+        <dl className="mx-auto max-w-md text-left">
+          <Row k="Examination" v={app?.examination ?? cached?.examination ?? b?.selected?.examination ?? ""} />
+          <Row k="Examination Date" v={app?.date ?? cached?.date ?? b?.selected?.date ?? ""} />
+          <Row k="Selected Slot" v={app?.slot ?? cached?.slot ?? b?.selected?.slot ?? ""} />
+          <Row k="Application Number" v={appNo} />
+          <Row k="Payment Status" v={<Badge variant="success">Successful</Badge>} />
+          <Row k="Examination Link" v="Sent to your registered email" />
+        </dl>
+        <Button asChild size="lg"><Link href="/student" data-testid="go-to-exam">Go to My Examination <ArrowRight /></Link></Button>
+      </CardContent>
+    </Card>
   );
 }
 

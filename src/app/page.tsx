@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { withInstitution } from "@/lib/branding";
@@ -56,6 +57,10 @@ const FAQ = [
 const serif = "font-serif";
 /** SGSU logo colours as a text gradient: solid orange for the first part, then purple (no muddy middle). */
 const brandGradient = "bg-gradient-to-r from-accent from-40% to-primary to-60% bg-clip-text text-transparent dark:to-primary-soft-foreground";
+
+export const metadata: Metadata = {
+  title: "Home",
+};
 
 export default async function Home() {
   const [{ moduleName }, user, info] = await Promise.all([getBranding(), getSessionUser(), landingInfo()]);
