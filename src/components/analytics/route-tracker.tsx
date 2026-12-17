@@ -38,7 +38,7 @@ export function RouteTracker() {
     const observer = titleEl
       ? new MutationObserver(() => {
           if (document.title && document.title !== prevTitle) {
-            observer.disconnect();
+            observer?.disconnect();
             fire();
           }
         })
