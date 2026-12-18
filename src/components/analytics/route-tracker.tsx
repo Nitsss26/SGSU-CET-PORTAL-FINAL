@@ -6,9 +6,9 @@ import Script from "next/script";
 import { trackPageView } from "@/lib/analytics";
 
 /**
- * Tracks Next.js App Router client-side navigations for GTM and Meta Pixel.
- * Skips the initial mount (handled by GTM Container Loaded / Meta Pixel init),
- * and waits for Next.js to update <title> before pushing `page_view` to dataLayer.
+ * Forces full-page reloads on internal link navigations so GTM (Container Loaded,
+ * DOM Ready, Window Loaded) and Meta Pixel fire reliably on every page change,
+ * and also keeps a fallback SPA tracker for any client-only URL updates.
  */
 export function RouteTracker() {
   const pathname = usePathname();
@@ -18,6 +18,41 @@ export function RouteTracker() {
   const isFirst = useRef(true);
   const lastTitle = useRef<string>("");
 
+  // Intercept internal <a>/<Link> clicks in capture phase to perform a full document reload.
+  useEffect(() => {
+    const onDocumentClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const target = e.target as Element | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const rawHref = anchor.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) {
+        return;
+      }
+
+      let dest: URL;
+      try {
+        dest = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (dest.origin !== window.location.origin) return;
+      if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
+      if (window.location.pathname.startsWith("/attempt/")) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.assign(dest.href);
+    };
+
+    document.addEventListener("click", onDocumentClick, true);
+    return () => document.removeEventListener("click", onDocumentClick, true);
+  }, []);
+
+  // Fallback SPA tracker if any route changes without a full reload.
   useEffect(() => {
     if (isFirst.current) {
       isFirst.current = false;
@@ -48,7 +83,6 @@ export function RouteTracker() {
       observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
     }
 
-    // Fallback in case the new route shares the same title or updates synchronously.
     const timer = window.setTimeout(() => {
       observer?.disconnect();
       fire();
@@ -65,8 +99,6 @@ export function RouteTracker() {
 
 /**
  * Optional Meta Pixel base script (activated when NEXT_PUBLIC_META_PIXEL_ID is configured).
- * If Meta Pixel is instead injected via GTM, RouteTracker still fires fbq("track", "PageView")
- * on every client-side route change whenever window.fbq is present.
  */
 export function MetaPixel({ pixelId }: { pixelId?: string }) {
   if (!pixelId) return null;

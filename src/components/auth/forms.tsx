@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +8,7 @@ import { Eye, EyeOff, CheckCircle2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/client-api";
-import { trackEvent } from "@/lib/analytics";
+import { buildTrackingPayload, trackEvent } from "@/lib/analytics";
 import { forgotPasswordSchema, loginSchema, resetPasswordSchema, safeNextPath, signupSchema, type LoginInput, type SignupInput, type SignupFormValues } from "@/lib/validation/auth";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -37,25 +36,27 @@ function withNext(path: string, next?: string) {
 }
 
 export function LoginForm({ next, expired }: { next?: string; expired?: boolean }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const form = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const { errors, isSubmitting } = form.formState;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
-    trackEvent("login_submit");
+    const loginPayload = buildTrackingPayload({
+      email: values.email.includes("@") ? values.email : undefined,
+      applicationNumber: !values.email.includes("@") ? values.email : undefined,
+    });
+    trackEvent("login_submit", loginPayload);
     try {
       const { user, mustChangePassword } = await api<{ user: { role: string }; mustChangePassword?: boolean }>("/api/auth/login", { method: "POST", json: values });
-      trackEvent("login_success", { user_role: user.role });
+      trackEvent("login_success", { ...loginPayload, user_role: user.role });
       const fallback = user.role === "ADMIN" ? "/admin" : user.role === "CONTRIBUTOR" ? "/contributor" : "/student";
       const target = safeNextPath(next, fallback);
       // CET temporary passwords must be replaced at the first login.
-      router.replace(mustChangePassword ? `/cet/set-password?next=${encodeURIComponent(target)}` : target);
-      router.refresh();
+      window.location.assign(mustChangePassword ? `/cet/set-password?next=${encodeURIComponent(target)}` : target);
     } catch (e) {
       const msg = (e as ApiError).message;
-      trackEvent("login_error", { message: msg });
+      trackEvent("login_error", { ...loginPayload, message: msg });
       setError(msg);
     }
   });
@@ -97,7 +98,6 @@ export function LoginForm({ next, expired }: { next?: string; expired?: boolean 
 }
 
 export function SignupForm({ next }: { next?: string }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const form = useForm<SignupFormValues, unknown, SignupInput>({
     resolver: zodResolver(signupSchema),
@@ -119,20 +119,26 @@ export function SignupForm({ next }: { next?: string }) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
-    trackEvent("signup_submit", { academic_category: values.academicCategory });
+    const signupPayload = buildTrackingPayload({
+      fullName: values.fullName,
+      email: values.email,
+      phone: values.mobile,
+      qualification: values.academicCategory,
+      country: "IN",
+    });
+    trackEvent("signup_submit", { ...signupPayload, academic_category: values.academicCategory });
     try {
       await api("/api/auth/signup", { method: "POST", json: values });
       trackEvent(
         "signup_success",
-        { academic_category: values.academicCategory },
+        { ...signupPayload, academic_category: values.academicCategory },
         { name: "CompleteRegistration", params: { content_name: "Student Account", status: true } },
       );
       toast.success("Your account has been created.");
-      router.replace(safeNextPath(next, "/student"));
-      router.refresh();
+      window.location.assign(safeNextPath(next, "/student"));
     } catch (e) {
       const err = e as ApiError;
-      trackEvent("signup_error", { message: err.message });
+      trackEvent("signup_error", { ...signupPayload, message: err.message });
       if (err.code === "CONFLICT") form.setError(/enrollment/i.test(err.message) ? "enrollmentNumber" : "email", { message: err.message });
       else setError(err.message);
     }

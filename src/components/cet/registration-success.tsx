@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Home, LogIn } from "lucide-react";
-import { markConversionOnce, trackEvent } from "@/lib/analytics";
+import { buildTrackingPayload, markConversionOnce, trackEvent } from "@/lib/analytics";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/states";
@@ -12,8 +12,22 @@ interface RegSuccessData {
   applicationNumber: string;
   email: string;
   emailStatus: string;
+  fullName?: string;
+  phone?: string;
+  fatherName?: string;
+  motherName?: string;
+  guardianMobile?: string;
+  street?: string;
+  city?: string;
+  district?: string;
+  region?: string;
+  country?: string;
+  postalCode?: string;
   course?: string;
+  branch?: string;
   category?: string;
+  qualification?: string;
+  paymentStatus?: string;
 }
 
 const STORAGE_KEY = "sgsu_cet_reg_success";
@@ -33,41 +47,54 @@ export function CetRegistrationSuccess({ appParam }: { appParam?: string }) {
     const appNo = parsed?.applicationNumber || appParam || "";
     const resolved: RegSuccessData | null = appNo
       ? {
+          ...parsed,
           applicationNumber: appNo,
           email: parsed?.email || "your registered email",
           emailStatus: parsed?.emailStatus || "sent",
-          course: parsed?.course,
-          category: parsed?.category,
+          paymentStatus: parsed?.paymentStatus || "pending",
         }
       : null;
 
     setData(resolved);
 
     if (resolved && markConversionOnce(`cet_reg_${resolved.applicationNumber}`)) {
-      trackEvent(
-        "cet_registration_complete",
-        {
+      const tracking = buildTrackingPayload({
+        applicationNumber: resolved.applicationNumber,
+        paymentStatus: resolved.paymentStatus ?? "pending",
+        registrationStatus: "completed",
+        fullName: resolved.fullName,
+        email: parsed?.email,
+        phone: resolved.phone,
+        fatherName: resolved.fatherName,
+        motherName: resolved.motherName,
+        guardianMobile: resolved.guardianMobile,
+        street: resolved.street,
+        city: resolved.city,
+        district: resolved.district,
+        region: resolved.region,
+        country: resolved.country ?? "IN",
+        postalCode: resolved.postalCode,
+        course: resolved.course,
+        branch: resolved.branch,
+        category: resolved.category,
+        qualification: resolved.qualification,
+      });
+
+      trackEvent("cet_registration_complete", tracking, {
+        name: "CompleteRegistration",
+        params: {
+          content_name: resolved.course || "SGSU-CET",
+          status: true,
           application_number: resolved.applicationNumber,
-          course: resolved.course,
-          category: resolved.category,
         },
-        {
-          name: "CompleteRegistration",
-          params: { content_name: resolved.course || "SGSU-CET", status: true },
-        },
-      );
-      trackEvent(
-        "generate_lead",
-        {
+      });
+      trackEvent("generate_lead", tracking, {
+        name: "Lead",
+        params: {
+          content_name: resolved.course || "SGSU-CET",
           application_number: resolved.applicationNumber,
-          course: resolved.course,
-          category: resolved.category,
         },
-        {
-          name: "Lead",
-          params: { content_name: resolved.course || "SGSU-CET" },
-        },
-      );
+      });
     }
   }, [appParam]);
 

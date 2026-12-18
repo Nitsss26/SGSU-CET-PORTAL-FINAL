@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, CalendarCheck, CheckCircle2, Clock, GraduationCap, LifeBuoy, Lock, Pencil, PlayCircle, Ticket, TicketPercent, UserRound, X } from "lucide-react";
 import { api, type ApiError } from "@/lib/client-api";
-import { markConversionOnce, trackEvent } from "@/lib/analytics";
+import { buildTrackingPayload, markConversionOnce, trackEvent } from "@/lib/analytics";
 import { useApi } from "@/hooks/use-api";
 import { countdownParts } from "@/lib/cet";
 import { formatDateTime } from "@/lib/utils";
@@ -246,7 +245,6 @@ function ExamCard({ a, t }: { a: App; t: number }) {
 /* -------------------------------------------------------------------------- */
 
 export function BookingFlow() {
-  const router = useRouter();
   const { data, error, loading, reload } = useApi<CetData>("/api/student/cet");
   const t = useServerClock(data?.serverNow);
   const [courseOpen, setCourseOpen] = useState(false);
@@ -259,9 +257,9 @@ export function BookingFlow() {
 
   useEffect(() => {
     if (r?.status === "confirmed") {
-      router.replace(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
+      window.location.assign(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
     }
-  }, [r?.status, r?.applicationNumber, router]);
+  }, [r?.status, r?.applicationNumber]);
 
   if (loading && !data) return <Skeleton className="h-96" />;
   if (error) return <Card><ErrorState message={error.message} onRetry={() => reload()} /></Card>;
@@ -275,6 +273,27 @@ export function BookingFlow() {
   const held = r.status === "payment_pending" && b.selected?.reservationExpiresAt && !changeSlot ? b.selected : null;
   const holdLeft = held?.reservationExpiresAt ? Math.max(0, new Date(held.reservationExpiresAt).getTime() - t) : 0;
 
+  const trackingUser = buildTrackingPayload({
+    applicationNumber: r.applicationNumber,
+    paymentStatus: r.paymentStatus || "pending",
+    registrationStatus: "completed",
+    fullName: r.fullName,
+    email: r.email,
+    phone: r.mobile,
+    fatherName: r.fatherName,
+    motherName: r.motherName,
+    street: r.address?.line,
+    city: r.address?.city,
+    district: r.address?.district,
+    region: r.address?.state,
+    country: "IN",
+    postalCode: r.address?.pin,
+    course: r.course,
+    branch: r.branch,
+    category: r.category,
+    qualification: r.qualification,
+  });
+
   async function book() {
     if (!pick) return;
     setBusy(true);
@@ -285,7 +304,7 @@ export function BookingFlow() {
       trackEvent(
         "cet_slot_booked",
         {
-          application_number: r?.applicationNumber,
+          ...trackingUser,
           exam_id: pick.examId,
           slot_id: pick.slotId,
           value: chosenExam?.finalAmount ?? 0,
@@ -360,6 +379,7 @@ export function BookingFlow() {
             <PayPanel
               amount={held.finalAmount}
               mode={b.paymentMode}
+              trackingData={trackingUser}
               onError={() => void reload(true)}
               endpoints={{ mock: "/api/student/cet/pay", rzpOrder: "/api/student/cet/razorpay-order", rzpVerify: "/api/student/cet/razorpay-verify", cfOrder: "/api/student/cet/cashfree-order", cfVerify: "/api/student/cet/cashfree-verify" }}
               onDone={async (res) => {
@@ -373,12 +393,28 @@ export function BookingFlow() {
                         date: app?.date ?? held.date,
                         slot: app?.slot ?? held.slot,
                         amount: held.finalAmount,
+                        paymentStatus: "successful",
+                        fullName: r.fullName,
+                        email: r.email,
+                        phone: r.mobile,
+                        fatherName: r.fatherName,
+                        motherName: r.motherName,
+                        street: r.address?.line,
+                        city: r.address?.city,
+                        district: r.address?.district,
+                        region: r.address?.state,
+                        country: "IN",
+                        postalCode: r.address?.pin,
+                        course: r.course,
+                        branch: r.branch,
+                        category: r.category,
+                        qualification: r.qualification,
                       }),
                     );
                   } catch {
                     // Ignore storage errors.
                   }
-                  router.push(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
+                  window.location.assign(`/student/booking/success?app=${encodeURIComponent(r.applicationNumber)}`);
                   return;
                 }
                 await reload(true);
@@ -459,12 +495,34 @@ export function BookingFlow() {
 /** Dedicated payment & booking confirmation view for /student/booking/success. */
 export function BookingSuccessView({ appParam }: { appParam?: string }) {
   const { data, error, loading, reload } = useApi<CetData>("/api/student/cet");
-  const [cached, setCached] = useState<{ applicationNumber?: string; examination?: string; date?: string; slot?: string; amount?: number } | null>(null);
+  const [cached, setCached] = useState<{
+    applicationNumber?: string;
+    examination?: string;
+    date?: string;
+    slot?: string;
+    amount?: number;
+    paymentStatus?: string;
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    fatherName?: string;
+    motherName?: string;
+    street?: string;
+    city?: string;
+    district?: string;
+    region?: string;
+    country?: string;
+    postalCode?: string;
+    course?: string;
+    branch?: string;
+    category?: string;
+    qualification?: string;
+  } | null>(null);
 
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem("sgsu_cet_booking_success");
-      if (raw) setCached(JSON.parse(raw) as { applicationNumber?: string; examination?: string; date?: string; slot?: string; amount?: number });
+      if (raw) setCached(JSON.parse(raw));
     } catch {
       // Ignore storage errors.
     }
@@ -481,22 +539,43 @@ export function BookingSuccessView({ appParam }: { appParam?: string }) {
     if (markConversionOnce(`cet_booking_${appNo}`)) {
       const amount = cached?.amount ?? b?.selected?.finalAmount ?? 0;
       const examination = app?.examination ?? cached?.examination ?? b?.selected?.examination ?? "SGSU-CET";
+      const tracking = buildTrackingPayload({
+        applicationNumber: appNo,
+        paymentStatus: "successful",
+        registrationStatus: "completed",
+        fullName: r?.fullName ?? cached?.fullName,
+        email: r?.email ?? cached?.email,
+        phone: r?.mobile ?? cached?.phone,
+        fatherName: r?.fatherName ?? cached?.fatherName,
+        motherName: r?.motherName ?? cached?.motherName,
+        street: r?.address?.line ?? cached?.street,
+        city: r?.address?.city ?? cached?.city,
+        district: r?.address?.district ?? cached?.district,
+        region: r?.address?.state ?? cached?.region,
+        country: cached?.country ?? "IN",
+        postalCode: r?.address?.pin ?? cached?.postalCode,
+        course: r?.course ?? app?.course ?? cached?.course,
+        branch: r?.branch ?? app?.branch ?? cached?.branch,
+        category: r?.category ?? app?.category ?? cached?.category,
+        qualification: r?.qualification ?? cached?.qualification,
+      });
+
       trackEvent(
         "cet_payment_success",
         {
+          ...tracking,
           transaction_id: appNo,
           value: amount,
           currency: "INR",
           examination,
-          course: r?.course ?? app?.course,
         },
         {
           name: "Purchase",
-          params: { value: amount, currency: "INR", content_name: examination },
+          params: { value: amount, currency: "INR", content_name: examination, application_number: appNo },
         },
       );
     }
-  }, [confirmed, appNo, cached, app, b?.selected, r?.course]);
+  }, [confirmed, appNo, cached, app, b?.selected, r]);
 
   if (loading && !data && !cached) return <Skeleton className="h-80" />;
   if (error && !cached) return <Card><ErrorState message={error.message} onRetry={() => reload()} /></Card>;

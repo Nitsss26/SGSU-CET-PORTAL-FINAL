@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, CreditCard, XCircle } from "lucide-react";
 import { api, type ApiError } from "@/lib/client-api";
-import { markConversionOnce, trackEvent } from "@/lib/analytics";
+import { buildTrackingPayload, markConversionOnce, trackEvent } from "@/lib/analytics";
 import { useApi } from "@/hooks/use-api";
 import { QUALIFICATIONS } from "@/lib/cet";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +21,6 @@ interface App {
 
 /** SGSU CET Examination Registration Fee. Test buttons appear only where mock payments are allowed. */
 export function CetPayment({ token }: { token: string }) {
-  const router = useRouter();
   const { data, error, loading, reload } = useApi<{ application: App }>(`/api/public/cet/application/${token}`);
   const [err] = useState<string | null>(null);
   const [result, setResult] = useState<{ status: string; loginId: string | null; emailStatus?: string } | null>(null);
@@ -31,13 +29,27 @@ export function CetPayment({ token }: { token: string }) {
 
   useEffect(() => {
     if (confirmed) {
-      router.replace(`/cet/pay/${token}/success`);
+      window.location.assign(`/cet/pay/${token}/success`);
     }
-  }, [confirmed, router, token]);
+  }, [confirmed, token]);
 
   if (loading) return <Skeleton className="h-80" />;
   if (error) return <Card><ErrorState message={error.status === 404 ? "This application link is not valid." : error.message} /></Card>;
   if (!a) return null;
+
+  const trackingUser = buildTrackingPayload({
+    applicationNumber: a.applicationNumber,
+    paymentStatus: a.paymentStatus,
+    registrationStatus: "completed",
+    fullName: a.fullName,
+    email: a.email,
+    phone: a.mobile,
+    country: "IN",
+    course: a.course,
+    branch: a.branch,
+    category: a.category,
+    qualification: a.qualification,
+  });
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -70,6 +82,7 @@ export function CetPayment({ token }: { token: string }) {
               <PayPanel
                 amount={a.fee}
                 mode={a.paymentMode}
+                trackingData={trackingUser}
                 endpoints={{ mock: `/api/public/cet/application/${token}/mock-pay`, rzpOrder: `/api/public/cet/application/${token}/razorpay-order`, rzpVerify: `/api/public/cet/application/${token}/razorpay-verify` }}
                 onDone={async (r) => {
                   setResult(r);
@@ -82,7 +95,7 @@ export function CetPayment({ token }: { token: string }) {
                     } catch {
                       // Ignore storage restrictions.
                     }
-                    router.push(`/cet/pay/${token}/success`);
+                    window.location.assign(`/cet/pay/${token}/success`);
                     return;
                   }
                   await reload(true);
@@ -114,18 +127,31 @@ export function CetPaymentSuccess({ token }: { token: string }) {
   useEffect(() => {
     if (!a || a.status !== "confirmed") return;
     if (markConversionOnce(`cet_pay_${a.applicationNumber}`)) {
+      const tracking = buildTrackingPayload({
+        applicationNumber: a.applicationNumber,
+        paymentStatus: "successful",
+        registrationStatus: "completed",
+        fullName: a.fullName,
+        email: a.email,
+        phone: a.mobile,
+        country: "IN",
+        course: a.course,
+        branch: a.branch,
+        category: a.category,
+        qualification: a.qualification,
+      });
       trackEvent(
         "cet_payment_success",
         {
+          ...tracking,
           transaction_id: a.applicationNumber,
           value: a.fee,
           currency: "INR",
-          course: a.course,
           examination: a.examination,
         },
         {
           name: "Purchase",
-          params: { value: a.fee, currency: "INR", content_name: a.examination },
+          params: { value: a.fee, currency: "INR", content_name: a.examination, application_number: a.applicationNumber },
         },
       );
     }
@@ -169,7 +195,7 @@ type PayResult = { status: string; loginId: string | null; emailStatus?: string 
  * Payment box: demo payment (restricted mock mode), Razorpay checkout (live, when keys are set) or a "fee waived"
  * confirmation when nothing is payable. The amount always comes from the server.
  */
-export function PayPanel({ amount, mode, endpoints, onDone, onError, label = "Pay & Confirm Examination Slot" }: { amount: number; mode: "mock" | "razorpay" | "cashfree" | "disabled"; endpoints: { mock: string; rzpOrder: string; rzpVerify: string; cfOrder?: string; cfVerify?: string }; onDone: (r: PayResult) => void | Promise<void>; onError?: () => void; label?: string }) {
+export function PayPanel({ amount, mode, endpoints, onDone, onError, label = "Pay & Confirm Examination Slot", trackingData }: { amount: number; mode: "mock" | "razorpay" | "cashfree" | "disabled"; endpoints: { mock: string; rzpOrder: string; rzpVerify: string; cfOrder?: string; cfVerify?: string }; onDone: (r: PayResult) => void | Promise<void>; onError?: () => void; label?: string; trackingData?: Record<string, unknown> }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [method, setMethod] = useState<"upi" | "card">("upi");
@@ -177,17 +203,17 @@ export function PayPanel({ amount, mode, endpoints, onDone, onError, label = "Pa
     setBusy(outcome);
     setErr(null);
     if (outcome === "success") {
-      trackEvent("cet_payment_initiated", { amount, currency: "INR", method: amount <= 0 ? "waived" : method }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
+      trackEvent("cet_payment_initiated", { ...trackingData, amount, currency: "INR", method: amount <= 0 ? "waived" : method }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
     }
     try {
       const r = await api<PayResult>(endpoints.mock, { method: "POST", json: { outcome } });
       if (r.status === "payment_failed") {
-        trackEvent("cet_payment_failed", { amount, reason: outcome });
+        trackEvent("cet_payment_failed", { ...trackingData, payment_status: "failed", amount, reason: outcome });
         setErr(outcome === "cancelled" ? "The payment was cancelled. Your slot was released – choose a slot again to retry." : "The payment did not go through. Your slot was released – choose a slot again to retry.");
       }
       await onDone(r);
     } catch (x) {
-      trackEvent("cet_payment_failed", { amount, reason: (x as ApiError).message });
+      trackEvent("cet_payment_failed", { ...trackingData, payment_status: "failed", amount, reason: (x as ApiError).message });
       setErr((x as ApiError).message);
       onError?.();
     } finally {
@@ -197,7 +223,7 @@ export function PayPanel({ amount, mode, endpoints, onDone, onError, label = "Pa
   async function payRazorpay() {
     setBusy("razorpay");
     setErr(null);
-    trackEvent("cet_payment_initiated", { amount, currency: "INR", method: "razorpay" }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
+    trackEvent("cet_payment_initiated", { ...trackingData, amount, currency: "INR", method: "razorpay" }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
     try {
       const o = await api<{ keyId: string; orderId: string; amount: number; currency: string; name: string; description: string; prefill: Record<string, string> }>(endpoints.rzpOrder, { method: "POST" });
       await loadRazorpay();
@@ -248,7 +274,7 @@ export function PayPanel({ amount, mode, endpoints, onDone, onError, label = "Pa
     if (!endpoints.cfOrder) return;
     setBusy("cashfree");
     setErr(null);
-    trackEvent("cet_payment_initiated", { amount, currency: "INR", method: "cashfree" }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
+    trackEvent("cet_payment_initiated", { ...trackingData, amount, currency: "INR", method: "cashfree" }, { name: "AddPaymentInfo", params: { value: amount, currency: "INR" } });
     try {
       const o = await api<{ mode: "sandbox" | "production"; orderId: string; paymentSessionId: string }>(endpoints.cfOrder, { method: "POST" });
       await loadCashfree();

@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Send } from "lucide-react";
 import { api, type ApiError } from "@/lib/client-api";
-import { trackEvent } from "@/lib/analytics";
+import { buildTrackingPayload, trackEvent } from "@/lib/analytics";
 import { useApi } from "@/hooks/use-api";
 import { CATEGORY_LABEL, QUALIFICATIONS, ageInYears, latestEligibleDob, MIN_REGISTRATION_AGE } from "@/lib/cet";
 import { BOARDS, CITIES_BY_STATE, OTHER, STATES } from "@/lib/india";
@@ -30,7 +29,6 @@ const EMPTY = {
  * are emailed immediately; the slot is booked and paid after logging in.
  */
 export function CetRegistrationForm() {
-  const router = useRouter();
   const [v, setV] = useState(EMPTY);
   const [step, setStep] = useState<"form" | "review">("form");
   const [cityOther, setCityOther] = useState(false);
@@ -47,26 +45,65 @@ export function CetRegistrationForm() {
   const fe = (k: string) => fieldErr[k];
   const appearing = v.qualification === "12th_appearing";
 
+  const trackingUser = (appNo?: string) =>
+    buildTrackingPayload({
+      applicationNumber: appNo,
+      paymentStatus: "pending",
+      registrationStatus: appNo ? "completed" : "pending",
+      fullName: v.fullName,
+      email: v.email,
+      phone: v.mobile,
+      fatherName: v.fatherName,
+      motherName: v.motherName,
+      guardianMobile: v.guardianMobile,
+      street: v.address.line,
+      city: v.address.city,
+      district: v.address.district,
+      region: v.address.state,
+      country: "IN",
+      postalCode: v.address.pin,
+      course: course?.name,
+      branch: v.branch,
+      category: course?.category,
+      qualification: v.qualification,
+    });
+
   async function submit() {
     setErr(null);
     setFieldErr({});
     setBusy(true);
-    trackEvent("cet_registration_submit", { course: course?.name, category: course?.category });
+    trackEvent("cet_registration_submit", trackingUser());
     try {
       const r = await api<{ applicationNumber: string; email: string; emailStatus: string }>("/api/public/cet/register", { method: "POST", json: v });
+      const payload = {
+        ...r,
+        fullName: v.fullName,
+        phone: v.mobile,
+        fatherName: v.fatherName,
+        motherName: v.motherName,
+        guardianMobile: v.guardianMobile,
+        street: v.address.line,
+        city: v.address.city,
+        district: v.address.district,
+        region: v.address.state,
+        country: "IN",
+        postalCode: v.address.pin,
+        course: course?.name,
+        branch: v.branch,
+        category: course?.category,
+        qualification: v.qualification,
+        paymentStatus: "pending",
+      };
       try {
-        window.sessionStorage.setItem(
-          "sgsu_cet_reg_success",
-          JSON.stringify({ ...r, course: course?.name, category: course?.category }),
-        );
+        window.sessionStorage.setItem("sgsu_cet_reg_success", JSON.stringify(payload));
       } catch {
         // Ignore storage restrictions; query param carries application number.
       }
-      router.push(`/cet/register/success?app=${encodeURIComponent(r.applicationNumber)}`);
+      window.location.assign(`/cet/register/success?app=${encodeURIComponent(r.applicationNumber)}`);
     } catch (e) {
       const a = e as ApiError;
       setErr(a.message);
-      trackEvent("cet_registration_error", { message: a.message });
+      trackEvent("cet_registration_error", { ...trackingUser(), message: a.message });
       const fields = (a.details as { fields?: Record<string, string> } | undefined)?.fields;
       if (fields) setFieldErr(fields);
       setStep("form");
@@ -232,7 +269,7 @@ export function CetRegistrationForm() {
         </CardContent>
       </Card>
       <div className="flex justify-end">
-        <Button size="lg" disabled={!ready} onClick={() => { trackEvent("cet_registration_review", { course: course?.name, category: course?.category }); setStep("review"); window.scrollTo({ top: 0 }); }} data-testid="review-registration">Review &amp; Continue</Button>
+        <Button size="lg" disabled={!ready} onClick={() => { trackEvent("cet_registration_review", trackingUser()); setStep("review"); window.scrollTo({ top: 0 }); }} data-testid="review-registration">Review &amp; Continue</Button>
       </div>
     </div>
   );
