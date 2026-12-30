@@ -140,20 +140,18 @@ export function CetPaymentSuccess({ token }: { token: string }) {
         category: a.category,
         qualification: a.qualification,
       });
-      trackEvent(
-        "cet_payment_success",
-        {
-          ...tracking,
-          transaction_id: a.applicationNumber,
-          value: a.fee,
-          currency: "INR",
-          examination: a.examination,
-        },
-        {
-          name: "Purchase",
-          params: { value: a.fee, currency: "INR", content_name: a.examination, application_number: a.applicationNumber },
-        },
-      );
+      const purchasePayload = {
+        ...tracking,
+        transaction_id: a.applicationNumber,
+        value: a.fee,
+        currency: "INR",
+        examination: a.examination,
+      };
+      trackEvent("cet_payment_success", purchasePayload, {
+        name: "Purchase",
+        params: { value: a.fee, currency: "INR", content_name: a.examination, application_number: a.applicationNumber },
+      });
+      trackEvent("purchase", purchasePayload);
     }
   }, [a]);
 

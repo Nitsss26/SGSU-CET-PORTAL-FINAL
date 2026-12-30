@@ -111,7 +111,7 @@ export function CetRegistrationForm() {
       setBusy(false);
     }
   }
-  const required = [v.fullName, v.fatherName, v.dateOfBirth, v.email, v.confirmEmail, v.mobile, v.address.line, v.address.city, v.address.state, v.address.pin, v.qualification, v.academic.schoolName, v.academic.board, v.academic.stream, v.academic.passingYear, v.courseId];
+  const required = [v.fullName, v.fatherName, v.dateOfBirth, v.email, v.confirmEmail, v.mobile, v.address.line, v.address.city, v.address.state, v.qualification, v.academic.schoolName, v.academic.board, v.academic.stream, v.academic.passingYear, v.courseId];
   const age = v.dateOfBirth ? ageInYears(v.dateOfBirth) : null;
   const ageError = !v.dateOfBirth ? null : age === null || age < 0 ? "Enter a valid date of birth." : age < MIN_REGISTRATION_AGE ? `You must be at least ${MIN_REGISTRATION_AGE} years old to register. Your age is ${age} year${age === 1 ? "" : "s"}.` : null;
   const ready = required.every(Boolean) && (!course?.branches.length || !!v.branch) && !ageError;
@@ -186,7 +186,7 @@ export function CetRegistrationForm() {
             )}
           </Field>
           <Field label="District" htmlFor="district"><Input id="district" value={v.address.district} onChange={(e) => setAd("district", e.target.value)} /></Field>
-          <Field label="PIN Code" htmlFor="pin" required error={fe("address.pin")}><Input id="pin" inputMode="numeric" maxLength={6} value={v.address.pin} onChange={(e) => setAd("pin", e.target.value)} /></Field>
+          <Field label="PIN Code" htmlFor="pin" error={fe("address.pin")} hint="Optional"><Input id="pin" inputMode="numeric" maxLength={6} value={v.address.pin} onChange={(e) => setAd("pin", e.target.value)} /></Field>
         </CardContent>
       </Card>
       <Card>

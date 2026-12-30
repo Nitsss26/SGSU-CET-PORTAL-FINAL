@@ -82,10 +82,10 @@ const SupportSettingsSchema = new Schema(
   {
     key: { type: String, default: "default" },
     supportContactName: { type: String, default: "SGSU CET Entrance Cell", maxlength: 120 },
-    officialPhoneNumber: { type: String, default: "", maxlength: 30 },
+    officialPhoneNumber: { type: String, default: "7880100790", maxlength: 30 },
     officialEmail: { type: String, default: "", maxlength: 200 },
     workingHours: { type: String, default: "Monday–Saturday, 9:00 AM – 6:00 PM", maxlength: 120 },
-    phoneSupportEnabled: { type: Boolean, default: false },
+    phoneSupportEnabled: { type: Boolean, default: true },
     emailSupportEnabled: { type: Boolean, default: false },
     updatedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },

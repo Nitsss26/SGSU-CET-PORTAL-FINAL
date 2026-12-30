@@ -79,7 +79,7 @@ export const registrationSchema = z
       city: text(80, "Enter your city."),
       district: z.string().trim().max(80).default(""),
       state: text(80, "Enter your state."),
-      pin: z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit PIN code."),
+      pin: z.union([z.literal(""), z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit PIN code.")]).default(""),
     }),
     qualification: z.enum(["12th_appearing", "12th_passed"], { message: "Select 12th Appearing / Appeared or 12th Passed." }),
     academic: z

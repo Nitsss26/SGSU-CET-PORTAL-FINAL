@@ -15,6 +15,8 @@ const SystemSettingsSchema = new Schema(
     defaultCoursesSeeded: { type: Boolean, default: false },
     /** Courses / entrance exams opened to 12th Appearing students (registration-first workflow). */
     cetV2Migrated: { type: Boolean, default: false },
+    /** Partner courses & specializations seeded/updated (B.Tech, BA, BBA, BCA, BSc). */
+    cetCoursesV3Migrated: { type: Boolean, default: false },
     /** Automatic discount: every student gets a personal one-time code (e.g. 40 %) applied when booking a slot. */
     cetAutoOffer: {
       enabled: { type: Boolean, default: false },

@@ -60,14 +60,16 @@ const HIGH: IssueType[] = ["auto_submitted", "terminated", "reattempt", "exam_li
 /*  Support contact settings                                           */
 /* ------------------------------------------------------------------ */
 
+export const DEFAULT_SUPPORT_PHONE = "7880100790";
+
 export async function getSupportSettings() {
   const s = (await SupportSettings.findOne({ key: "default" }).lean()) ?? (await SupportSettings.create({ key: "default" })).toObject();
   return {
     supportContactName: s.supportContactName === "SGSU Examination Cell" ? "SGSU CET Entrance Cell" : s.supportContactName,
-    officialPhoneNumber: s.officialPhoneNumber,
+    officialPhoneNumber: s.officialPhoneNumber || DEFAULT_SUPPORT_PHONE,
     officialEmail: s.officialEmail,
     workingHours: s.workingHours,
-    phoneSupportEnabled: s.phoneSupportEnabled,
+    phoneSupportEnabled: s.officialPhoneNumber ? s.phoneSupportEnabled : true,
     emailSupportEnabled: s.emailSupportEnabled,
   };
 }
@@ -75,7 +77,7 @@ export async function getSupportSettings() {
 /** What students see: only contact channels the institution switched on. */
 export async function publicSupportContact() {
   const s = await getSupportSettings();
-  const phone = s.phoneSupportEnabled && s.officialPhoneNumber ? s.officialPhoneNumber : null;
+  const phone = s.phoneSupportEnabled ? (s.officialPhoneNumber || DEFAULT_SUPPORT_PHONE) : DEFAULT_SUPPORT_PHONE;
   const email = s.emailSupportEnabled && s.officialEmail ? s.officialEmail : null;
   return { name: s.supportContactName, phone, email, workingHours: s.workingHours, available: !!(phone || email) };
 }

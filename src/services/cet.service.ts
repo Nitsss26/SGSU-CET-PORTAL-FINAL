@@ -58,11 +58,118 @@ export function paymentMode(): "mock" | "razorpay" | "cashfree" | "disabled" {
 /* ------------------------------------------------------------------ */
 
 const DEFAULT_COURSES: CourseInput[] = [
-  { name: "B.Tech", code: "BTECH", category: "technical", degreeLevel: "UG", eligibleQualifications: ["12th_appearing", "12th_passed"], isActive: true, branches: ["Computer Science Engineering", "Information Technology", "Electronics & Communication", "Mechanical Engineering", "Civil Engineering", "Electrical Engineering"] },
-  { name: "BCA", code: "BCA", category: "technical", degreeLevel: "UG", eligibleQualifications: ["12th_appearing", "12th_passed"], isActive: true, branches: [] },
-  { name: "BBA", code: "BBA", category: "non_technical", degreeLevel: "UG", eligibleQualifications: ["12th_appearing", "12th_passed"], isActive: true, branches: [] },
+  {
+    name: "B.Tech",
+    code: "BTECH",
+    category: "technical",
+    degreeLevel: "UG",
+    eligibleQualifications: ["12th_appearing", "12th_passed"],
+    isActive: true,
+    branches: [
+      "Computer Science & Engineering - AI-DS (GOG)",
+      "Computer Science & Engineering - Cloud Computing (Google)",
+      "Computer Science Engineering",
+      "Information Technology",
+      "Electronics & Communication",
+      "Mechanical Engineering",
+      "Civil Engineering",
+      "Electrical Engineering",
+    ],
+  },
+  {
+    name: "BCA",
+    code: "BCA",
+    category: "technical",
+    degreeLevel: "UG",
+    eligibleQualifications: ["12th_appearing", "12th_passed"],
+    isActive: true,
+    branches: [
+      "AI-ML (GOG)",
+      "Cyber Security (GOG)",
+    ],
+  },
+  {
+    name: "BBA",
+    code: "BBA",
+    category: "non_technical",
+    degreeLevel: "UG",
+    eligibleQualifications: ["12th_appearing", "12th_passed"],
+    isActive: true,
+    branches: [
+      "Event Management (MSEED)",
+      "Hospitality & Restaurant Management (NRAI)",
+      "Branding & Advertising (Roaring Minds India LLP)",
+      "Business Analytics with AI (GOG)",
+    ],
+  },
+  {
+    name: "BA",
+    code: "BA",
+    category: "non_technical",
+    degreeLevel: "UG",
+    eligibleQualifications: ["12th_appearing", "12th_passed"],
+    isActive: true,
+    branches: [
+      "Cosmetology & Wellness (IICA)",
+      "Animation & Film Making (Reliance Animation Studio)",
+    ],
+  },
+  {
+    name: "BSc",
+    code: "BSC",
+    category: "non_technical",
+    degreeLevel: "UG",
+    eligibleQualifications: ["12th_appearing", "12th_passed"],
+    isActive: true,
+    branches: [
+      "Animation & Film Making (Reliance Animation Studio)",
+      "Cosmetology & Wellness (IICA)",
+      "(Hons / Research) in Clinical Embryology & Assisted Reproductive Technology (ITHS)",
+    ],
+  },
   { name: "B.Com", code: "BCOM", category: "non_technical", degreeLevel: "UG", eligibleQualifications: ["12th_appearing", "12th_passed"], isActive: true, branches: [] },
-  { name: "BA", code: "BA", category: "non_technical", degreeLevel: "UG", eligibleQualifications: ["12th_appearing", "12th_passed"], isActive: true, branches: [] },
+];
+
+const PARTNER_COURSES_V3: { code: string; name: string; category: "technical" | "non_technical"; branches: string[] }[] = [
+  {
+    code: "BTECH",
+    name: "B.Tech",
+    category: "technical",
+    branches: ["Computer Science & Engineering - AI-DS (GOG)", "Computer Science & Engineering - Cloud Computing (Google)"],
+  },
+  {
+    code: "BA",
+    name: "BA",
+    category: "non_technical",
+    branches: ["Cosmetology & Wellness (IICA)", "Animation & Film Making (Reliance Animation Studio)"],
+  },
+  {
+    code: "BBA",
+    name: "BBA",
+    category: "non_technical",
+    branches: [
+      "Event Management (MSEED)",
+      "Hospitality & Restaurant Management (NRAI)",
+      "Branding & Advertising (Roaring Minds India LLP)",
+      "Business Analytics with AI (GOG)",
+    ],
+  },
+  {
+    code: "BCA",
+    name: "BCA",
+    category: "technical",
+    branches: ["AI-ML (GOG)", "Cyber Security (GOG)"],
+  },
+  {
+    code: "BSC",
+    name: "BSc",
+    category: "non_technical",
+    branches: [
+      "Animation & Film Making (Reliance Animation Studio)",
+      "Cosmetology & Wellness (IICA)",
+      "(Hons / Research) in Clinical Embryology & Assisted Reproductive Technology (ITHS)",
+    ],
+  },
 ];
 
 let cetMigration: Promise<void> | null = null;
@@ -74,11 +181,35 @@ export function ensureCetMigrations() {
   cetMigration ??= (async () => {
     // Entrance examinations still showing the old default result notice get the new wording (custom texts stay).
     await EntranceExam.updateMany({ resultNotice: "Your personal interview will come in soon." }, { $set: { resultNotice: "Your personal interview will commence soon." } });
-    const s = await SystemSettings.findOne({ key: "system" }).select("cetV2Migrated").lean<{ cetV2Migrated?: boolean }>();
-    if (s?.cetV2Migrated) return;
-    await Course.updateMany({ eligibleQualifications: "12th_passed" }, { $addToSet: { eligibleQualifications: "12th_appearing" } });
-    await EntranceExam.updateMany({ targetCategories: "12th_passed" }, { $addToSet: { targetCategories: "12th_appearing" } });
-    await SystemSettings.updateOne({ key: "system" }, { $set: { cetV2Migrated: true }, $setOnInsert: { key: "system" } }, { upsert: true });
+    const s = await SystemSettings.findOne({ key: "system" }).select("cetV2Migrated cetCoursesV3Migrated").lean<{ cetV2Migrated?: boolean; cetCoursesV3Migrated?: boolean }>();
+    if (!s?.cetV2Migrated) {
+      await Course.updateMany({ eligibleQualifications: "12th_passed" }, { $addToSet: { eligibleQualifications: "12th_appearing" } });
+      await EntranceExam.updateMany({ targetCategories: "12th_passed" }, { $addToSet: { targetCategories: "12th_appearing" } });
+      await SystemSettings.updateOne({ key: "system" }, { $set: { cetV2Migrated: true }, $setOnInsert: { key: "system" } }, { upsert: true });
+    }
+    if (!s?.cetCoursesV3Migrated) {
+      for (const pc of PARTNER_COURSES_V3) {
+        const existing = await Course.findOne({ code: pc.code }).lean<{ _id: unknown; branches?: { name: string }[] }>();
+        if (!existing) {
+          await Course.create({
+            name: pc.name,
+            code: pc.code,
+            category: pc.category,
+            degreeLevel: "UG",
+            eligibleQualifications: ["12th_appearing", "12th_passed"],
+            isActive: true,
+            branches: pc.branches.map((name) => ({ name })),
+          }).catch((err) => { if ((err as { code?: number }).code !== 11000) throw err; });
+        } else {
+          const currentNames = new Set((existing.branches ?? []).map((b) => b.name));
+          const toAdd = pc.branches.filter((name) => !currentNames.has(name)).map((name) => ({ name }));
+          if (toAdd.length) {
+            await Course.updateOne({ _id: existing._id }, { $push: { branches: { $each: toAdd } } });
+          }
+        }
+      }
+      await SystemSettings.updateOne({ key: "system" }, { $set: { cetCoursesV3Migrated: true }, $setOnInsert: { key: "system" } }, { upsert: true });
+    }
   })().catch((err) => {
     cetMigration = null;
     console.error("[cet-migration]", err);
@@ -463,10 +594,15 @@ export function regFee(fee: number, reg: CouponHolder, entranceExamId: unknown) 
   return { ...feeBreakdown(fee, d.percent), couponCode: d.couponCode };
 }
 
+export const PAYMENT_TAX_PERCENT = 1.95;
+
 export function feeBreakdown(fee: number, discountPercent = 0) {
   const pct = Math.min(100, Math.max(0, discountPercent || 0));
   const discountAmount = Math.round((fee * pct) / 100);
-  return { originalAmount: fee, discountPercent: pct, discountAmount, finalAmount: Math.max(0, fee - discountAmount) };
+  const subtotal = Math.max(0, fee - discountAmount);
+  const taxAmount = subtotal > 0 ? Math.round(subtotal * (PAYMENT_TAX_PERCENT / 100) * 100) / 100 : 0;
+  const finalAmount = subtotal > 0 ? Math.round((subtotal + taxAmount) * 100) / 100 : 0;
+  return { originalAmount: fee, discountPercent: pct, discountAmount, taxPercent: PAYMENT_TAX_PERCENT, taxAmount, finalAmount };
 }
 
 function reportingTime(startAt: Date) {
@@ -859,7 +995,7 @@ export async function applicationSummary(token: string) {
     date: slot ? dateLabel(slot.date) : "",
     slot: slot ? slotLabel(slot) : "",
     durationMinutes: base?.durationMinutes ?? 0,
-    fee: e?.fee ?? 0,
+    fee: regFee(e?.fee ?? 0, reg, reg.entranceExamId).finalAmount,
     status: reg.status,
     paymentStatus: reg.paymentStatus,
     seatHeld: reg.seatHeld,

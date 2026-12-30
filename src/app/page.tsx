@@ -17,7 +17,6 @@ import { landingInfo } from "@/services/landing.service";
 const COLLABORATORS = [
   { name: "Reliance Animation", src: "/collaborators/reliance-animation.png", w: 418, h: 160 },
   { name: "Institute of Translational Health Science (iThs)", src: "/collaborators/iths.png", w: 268, h: 160 },
-  { name: "International Institute of Sports & Management (IISM)", src: "/collaborators/iism.png", w: 350, h: 160 },
   { name: "International Institute of Cosmetology and Aesthetics (IICA)", src: "/collaborators/iica.png", w: 244, h: 160 },
   { name: "MSEED – Management School of Events & Experience Design, Bhavan's College", src: "/collaborators/mseed.png", w: 282, h: 108, dark: true },
   { name: "Roaring Minds", src: "/collaborators/roaring-minds.png", w: 172, h: 160 },

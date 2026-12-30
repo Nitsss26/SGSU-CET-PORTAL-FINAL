@@ -25,7 +25,7 @@ interface App {
   status: string; startAt: string | null; endAt: string | null; examPath: string | null; attemptId: string | null; completed: boolean; inProgress: boolean;
   result: { score: number; max: number; percentage: number } | null; resultNotice: string | null; requireDocuments: boolean; documentsReady: boolean;
 }
-interface Fee { originalAmount: number; discountPercent: number; discountAmount: number; finalAmount: number; couponCode?: string | null }
+interface Fee { originalAmount: number; discountPercent: number; discountAmount: number; taxPercent?: number; taxAmount?: number; finalAmount: number; couponCode?: string | null }
 interface Booking {
   registration: {
     id: string; applicationNumber: string; fullName: string; fatherName: string; motherName: string; dateOfBirth: string; gender: string; email: string; mobile: string;
@@ -372,7 +372,8 @@ export function BookingFlow() {
                 <Row k="Original Examination Fee" v={`₹${held.originalAmount}`} />
                 <Row k="Applicable Discount" v={held.discountPercent ? `${held.discountPercent}%${held.couponCode ? ` (code ${held.couponCode})` : " (SGSU CET Entrance Cell)"}` : "None"} />
                 <Row k="Discount Amount" v={`₹${held.discountAmount}`} />
-                <div className="flex justify-between gap-3 py-2 text-base"><dt className="font-semibold">Final Payable Amount</dt><dd className="font-bold text-primary dark:text-primary-soft-foreground" data-testid="final-amount">₹{held.finalAmount}</dd></div>
+                <Row k={`Taxes & Convenience Fee (${held.taxPercent ?? 1.95}%)`} v={`₹${(held.taxAmount ?? 0).toFixed(2)}`} />
+                <div className="flex justify-between gap-3 py-2 text-base"><dt className="font-semibold">Final Payable Amount</dt><dd className="font-bold text-primary dark:text-primary-soft-foreground" data-testid="final-amount">₹{Number.isInteger(held.finalAmount) ? held.finalAmount : held.finalAmount.toFixed(2)}</dd></div>
               </dl>
             </div>
             <CouponBox booking={b} onChange={() => reload(true)} />
@@ -532,7 +533,7 @@ export function BookingSuccessView({ appParam }: { appParam?: string }) {
   const r = b?.registration;
   const appNo = r?.applicationNumber ?? cached?.applicationNumber ?? appParam ?? "";
   const app = data?.applications.find((x) => x.applicationNumber === appNo) ?? data?.applications[0];
-  const confirmed = r?.status === "confirmed" || !!app;
+  const confirmed = r?.status === "confirmed" || !!app || !!cached?.applicationNumber;
 
   useEffect(() => {
     if (!confirmed || !appNo) return;
@@ -560,20 +561,18 @@ export function BookingSuccessView({ appParam }: { appParam?: string }) {
         qualification: r?.qualification ?? cached?.qualification,
       });
 
-      trackEvent(
-        "cet_payment_success",
-        {
-          ...tracking,
-          transaction_id: appNo,
-          value: amount,
-          currency: "INR",
-          examination,
-        },
-        {
-          name: "Purchase",
-          params: { value: amount, currency: "INR", content_name: examination, application_number: appNo },
-        },
-      );
+      const purchasePayload = {
+        ...tracking,
+        transaction_id: appNo,
+        value: amount,
+        currency: "INR",
+        examination,
+      };
+      trackEvent("cet_payment_success", purchasePayload, {
+        name: "Purchase",
+        params: { value: amount, currency: "INR", content_name: examination, application_number: appNo },
+      });
+      trackEvent("purchase", purchasePayload);
     }
   }, [confirmed, appNo, cached, app, b?.selected, r]);
 
