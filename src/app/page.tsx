@@ -133,7 +133,7 @@ export default async function Home() {
 
             <div className="relative">
               <div className="relative overflow-hidden rounded-3xl border bg-muted shadow-2xl shadow-primary/15">
-                <Image src="/landing/students.jpg" alt="Students on the SGSU campus" width={1200} height={896} priority className="aspect-[4/3] h-auto w-full object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
+                <Image src="/landing/hero-campus.jpg" alt="Students on the SGSU campus" width={1200} height={896} priority className="aspect-[4/3] h-auto w-full object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" aria-hidden />
               </div>
               <div className="absolute -top-4 right-4 flex items-center gap-2 rounded-xl border bg-card/95 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur sm:right-6">
